@@ -1,0 +1,71 @@
+-- Asegurarse de estar en la PDB correcta
+ALTER SESSION SET CONTAINER = XEPDB1;
+
+-- Eliminar el usuario PRACTICA si ya existe
+BEGIN
+  EXECUTE IMMEDIATE 'DROP USER PRACTICA CASCADE';
+EXCEPTION
+  WHEN OTHERS THEN
+    IF SQLCODE != -1918 THEN  -- ORA-01918: user does not exist
+      RAISE;
+    END IF;
+END;
+/
+
+-- Crear el usuario PRACTICA con todos los privilegios necesarios
+CREATE USER PRACTICA IDENTIFIED BY "12345678";
+
+-- Conceder privilegios básicos
+GRANT CREATE SESSION TO PRACTICA;
+GRANT CONNECT, RESOURCE TO PRACTICA;
+
+-- Conceder cuota ilimitada en el tablespace USERS para que pueda crear objetos
+ALTER USER PRACTICA QUOTA UNLIMITED ON USERS;
+
+-- Conceder privilegios administrativos completos
+GRANT DBA TO PRACTICA;
+
+-- Otorgar privilegios para crear cualquier objeto
+GRANT CREATE ANY TABLE TO PRACTICA;
+GRANT CREATE ANY VIEW TO PRACTICA;
+GRANT CREATE ANY PROCEDURE TO PRACTICA;
+GRANT CREATE ANY TRIGGER TO PRACTICA;
+GRANT CREATE ANY SEQUENCE TO PRACTICA;
+GRANT CREATE ANY INDEX TO PRACTICA;
+
+-- Otorgar privilegios para manipular datos en cualquier esquema
+GRANT SELECT ANY TABLE TO PRACTICA;
+GRANT INSERT ANY TABLE TO PRACTICA;
+GRANT UPDATE ANY TABLE TO PRACTICA;
+GRANT DELETE ANY TABLE TO PRACTICA;
+GRANT EXECUTE ANY PROCEDURE TO PRACTICA;
+GRANT SELECT ANY SEQUENCE TO PRACTICA;
+
+-- Privilegios para administrar usuarios
+GRANT CREATE USER TO PRACTICA;
+GRANT ALTER USER TO PRACTICA;
+GRANT DROP USER TO PRACTICA;
+
+-- Privilegios para administrar roles y privilegios
+GRANT CREATE ROLE TO PRACTICA;
+GRANT DROP ANY ROLE TO PRACTICA;
+GRANT GRANT ANY ROLE TO PRACTICA;
+GRANT GRANT ANY PRIVILEGE TO PRACTICA;
+
+-- Privilegios para administrar tablespaces
+GRANT CREATE TABLESPACE TO PRACTICA;
+GRANT ALTER TABLESPACE TO PRACTICA;
+GRANT MANAGE TABLESPACE TO PRACTICA;
+
+-- Privilegios SYSDBA y SYSOPER (opcional, si realmente necesitas privilegios extremos)
+GRANT SYSDBA TO PRACTICA;
+GRANT SYSOPER TO PRACTICA;
+
+-- Privilegios para importar/exportar datos
+GRANT IMP_FULL_DATABASE TO PRACTICA;
+GRANT EXP_FULL_DATABASE TO PRACTICA;
+
+COMMIT;
+
+-- Mensaje de confirmación
+SELECT 'Usuario PRACTICA creado con todos los privilegios necesarios' FROM DUAL; 

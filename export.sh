@@ -8,7 +8,7 @@ NC='\033[0m'
 echo -e "${GREEN}Iniciando exportación de la configuración...${NC}"
 
 # Crear directorio para la exportación
-EXPORT_DIR="mis-bases-datos-export"
+EXPORT_DIR="base-de-datos-export"
 mkdir -p $EXPORT_DIR
 
 # Copiar archivos de configuración
@@ -34,13 +34,13 @@ docker run --rm -v sqlserver_data:/source -v $(pwd)/$EXPORT_DIR/backups:/backup 
 
 # Crear archivo ZIP
 echo -e "${GREEN}Creando archivo ZIP...${NC}"
-zip -r mis-bases-datos.zip $EXPORT_DIR
+zip -r base-de-datos.zip $EXPORT_DIR
 
 # Limpiar directorio temporal
 rm -rf $EXPORT_DIR
 
 echo -e "${GREEN}¡Exportación completada!${NC}"
-echo -e "Se ha creado el archivo 'mis-bases-datos.zip'"
+echo -e "Se ha creado el archivo 'base-de-datos.zip'"
 echo -e "Para usar en otra PC:"
 echo -e "1. Copia el archivo ZIP a la nueva PC"
 echo -e "2. Descomprime el archivo"

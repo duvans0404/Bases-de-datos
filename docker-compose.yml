@@ -2,7 +2,7 @@ version: '3.8'
 services:
   postgres:
     image: postgres:15
-    container_name: postgres
+    container_name: duvan-postgres
     environment:
       POSTGRES_USER: duvan
       POSTGRES_PASSWORD: 12345678
@@ -30,7 +30,7 @@ services:
 
   mysql:
     image: mysql:8.0
-    container_name: mysql
+    container_name: duvan-mysql
     environment:
       MYSQL_ROOT_PASSWORD: 12345678
       MYSQL_DATABASE: rapido_ya
@@ -41,6 +41,7 @@ services:
       - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+      - ./mysql_init:/docker-entrypoint-initdb.d
     restart: unless-stopped
     networks:
       - db_network
@@ -59,7 +60,7 @@ services:
 
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2019-latest
-    container_name: sqlserver
+    container_name: duvan-sqlserver
     environment:
       ACCEPT_EULA: "Y"
       SA_PASSWORD: "Duvan123"
@@ -81,7 +82,7 @@ services:
 
   oracle:
     image: gvenzl/oracle-xe:21-slim
-    container_name: oracle-xe
+    container_name: duvan-oracle
     environment:
       ORACLE_PASSWORD: Oracle123
       ORACLE_DATABASE: XEPDB1
@@ -93,6 +94,7 @@ services:
       - "5500:5500"
     volumes:
       - oracle_data:/opt/oracle/oradata
+      - ./oracle_init:/container-entrypoint-initdb.d
     restart: unless-stopped
     networks:
       - db_network
@@ -108,10 +110,10 @@ networks:
 
 volumes:
   postgres_data:
-    name: mis_bases_postgres_data
+    name: base_de_datos_postgres_data
   mysql_data:
-    name: mis_bases_mysql_data
+    name: base_de_datos_mysql_data
   sqlserver_data:
-    name: mis_bases_sqlserver_data
+    name: base_de_datos_sqlserver_data
   oracle_data:
-    name: mis_bases_oracle_data
+    name: base_de_datos_oracle_data

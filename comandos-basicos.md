@@ -7,10 +7,10 @@ Este documento contiene comandos básicos para trabajar con las diferentes bases
 ### Conectarse
 ```bash
 # Desde la línea de comandos
-docker exec -it postgres psql -U duvan -d testdb
+docker exec -it postgres psql -U helem -d testdb
 
 # Desde un cliente: 
-# Host: localhost, Puerto: 5432, Usuario: duvan, Contraseña: 12345678, BD: testdb
+# Host: localhost, Puerto: 5432, Usuario: helem, Contraseña: 12345678, BD: testdb
 ```
 
 ### Comandos Útiles
@@ -43,10 +43,10 @@ SELECT * FROM personas;
 ### Conectarse
 ```bash
 # Desde la línea de comandos
-docker exec -it mysql mysql -u duvan -p12345678 rapido_ya
+docker exec -it mysql mysql -u helem -p12345678 rapido_ya
 
 # Desde un cliente: 
-# Host: localhost, Puerto: 3306, Usuario: duvan, Contraseña: 12345678, BD: rapido_ya
+# Host: localhost, Puerto: 3306, Usuario: helem, Contraseña: 12345678, BD: rapido_ya
 ```
 
 ### Comandos Útiles
@@ -129,14 +129,14 @@ EXIT
 # Desde la línea de comandos (como system)
 docker exec -it oracle-xe sqlplus system/Oracle123@//localhost:1521/XEPDB1
 
-# Desde la línea de comandos (como duvan)
-docker exec -it oracle-xe sqlplus duvan/12345678@//localhost:1521/XEPDB1
+# Desde la línea de comandos (como helem)
+docker exec -it oracle-xe sqlplus helem/12345678@//localhost:1521/XEPDB1
 
 # Desde un cliente: 
 # Host: localhost, Puerto: 1521, Servicio: XEPDB1
 # Usuario: system, Contraseña: Oracle123
 # o
-# Usuario: duvan, Contraseña: 12345678
+# Usuario: helem, Contraseña: 12345678
 ```
 
 ### Comandos Útiles
@@ -144,7 +144,7 @@ docker exec -it oracle-xe sqlplus duvan/12345678@//localhost:1521/XEPDB1
 -- Ver usuario actual
 SELECT USER FROM DUAL;
 
--- Crear una tabla (como usuario duvan)
+-- Crear una tabla (como usuario helem)
 CREATE TABLE productos (
   id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   nombre VARCHAR2(100),
@@ -169,19 +169,19 @@ EXIT;
 ### PostgreSQL
 ```bash
 # Respaldo
-docker exec -t postgres pg_dump -U duvan testdb > backup_postgres.sql
+docker exec -t postgres pg_dump -U helem testdb > backup_postgres.sql
 
 # Restauración
-cat backup_postgres.sql | docker exec -i postgres psql -U duvan -d testdb
+cat backup_postgres.sql | docker exec -i postgres psql -U helem -d testdb
 ```
 
 ### MySQL
 ```bash
 # Respaldo
-docker exec -t mysql mysqldump -u duvan -p12345678 rapido_ya > backup_mysql.sql
+docker exec -t mysql mysqldump -u helem -p12345678 rapido_ya > backup_mysql.sql
 
 # Restauración
-cat backup_mysql.sql | docker exec -i mysql mysql -u duvan -p12345678 rapido_ya
+cat backup_mysql.sql | docker exec -i mysql mysql -u helem -p12345678 rapido_ya
 ```
 
 ### SQL Server
@@ -198,7 +198,7 @@ docker exec -it sqlserver /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P "Duv
 # Para un respaldo simple de una tabla:
 docker exec -it oracle-xe bash -c "echo 'CREATE DIRECTORY exp_dir AS '"'"'/tmp'"'"';' | sqlplus system/Oracle123@//localhost:1521/XEPDB1"
 
-docker exec -it oracle-xe bash -c "expdp system/Oracle123@//localhost:1521/XEPDB1 tables=duvan.productos directory=exp_dir dumpfile=productos.dmp logfile=productos.log"
+docker exec -it oracle-xe bash -c "expdp system/Oracle123@//localhost:1521/XEPDB1 tables=helem.productos directory=exp_dir dumpfile=productos.dmp logfile=productos.log"
 
 # La restauración requiere pasos similares con impdp
 ``` 

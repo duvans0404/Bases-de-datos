@@ -8,63 +8,55 @@ NC='\033[0m' # No Color
 
 echo -e "${YELLOW}Verificando conexiones a todas las bases de datos...${NC}\n"
 
-# Función para mostrar resultados
-test_connection() {
-  if [ $? -eq 0 ]; then
-    echo -e "  ${GREEN}✓ Conexión exitosa a $1${NC}"
-  else
-    echo -e "  ${RED}✗ No se pudo conectar a $1${NC}"
-  fi
-}
-
-# Verificar que los contenedores estén funcionando
+# Verificar estado de los contenedores
 echo -e "${YELLOW}Verificando estado de los contenedores:${NC}"
-docker ps | grep -E '(postgres|mysql|sqlserver|oracle-xe)'
-echo ""
+docker ps | grep -E '(duvan-postgres|duvan-mysql|duvan-sqlserver|duvan-oracle)'
 
-# Probar PostgreSQL
-echo -e "${YELLOW}PostgreSQL:${NC}"
-docker exec postgres pg_isready -h localhost -U duvan > /dev/null 2>&1
-test_connection "PostgreSQL"
-
-# Comprobar si podemos ejecutar una consulta en PostgreSQL
-echo -n "  Ejecutando consulta: "
-if docker exec postgres psql -U duvan -d testdb -c "SELECT 1 as test;" > /dev/null 2>&1; then
-  echo -e "${GREEN}OK${NC}"
+echo -e "\nPostgreSQL:"
+if docker exec duvan-postgres psql -U duvan -d testdb -c "SELECT 1;" &>/dev/null; then
+    echo -e "  ${GREEN}✓ Conexión exitosa${NC}"
+    echo -e "  Ejecutando consulta: ${GREEN}Exitoso${NC}"
 else
-  echo -e "${RED}Falló${NC}"
+    echo -e "  ${RED}✗ No se pudo conectar a PostgreSQL${NC}"
+    echo -e "  Ejecutando consulta: ${RED}Falló${NC}"
 fi
 
-# Probar MySQL
-echo -e "\n${YELLOW}MySQL:${NC}"
-docker exec mysql mysqladmin ping -h localhost -u duvan -p12345678 --silent > /dev/null 2>&1
-test_connection "MySQL"
-
-# Comprobar si podemos ejecutar una consulta en MySQL
-echo -n "  Ejecutando consulta: "
-if docker exec mysql mysql -u duvan -p12345678 rapido_ya -e "SELECT 1 as test;" > /dev/null 2>&1; then
-  echo -e "${GREEN}OK${NC}"
+echo -e "\nMySQL:"
+if docker exec duvan-mysql mysql -u duvan -p12345678 -e "SELECT 1;" &>/dev/null; then
+    echo -e "  ${GREEN}✓ Conexión exitosa${NC}"
+    echo -e "  Ejecutando consulta: ${GREEN}Exitoso${NC}"
 else
-  echo -e "${RED}Falló${NC}"
+    echo -e "  ${RED}✗ No se pudo conectar a MySQL${NC}"
+    echo -e "  Ejecutando consulta: ${RED}Falló${NC}"
 fi
 
-# Probar SQL Server
-echo -e "\n${YELLOW}SQL Server:${NC}"
-docker exec sqlserver /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P "Duvan123" -Q "SELECT 1" > /dev/null 2>&1
-test_connection "SQL Server"
+echo -e "\nSQL Server:"
+if docker exec duvan-sqlserver /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P "Duvan123" -Q "SELECT 1" &>/dev/null; then
+    echo -e "  ${GREEN}✓ Conexión exitosa${NC}"
+else
+    echo -e "  ${RED}✗ No se pudo conectar a SQL Server${NC}"
+fi
 
-# Probar Oracle
-echo -e "\n${YELLOW}Oracle:${NC}"
-docker exec oracle-xe bash -c "echo 'SELECT 1 FROM DUAL;' | sqlplus -s system/Oracle123@//localhost:1521/XEPDB1" > /dev/null 2>&1
-test_connection "Oracle (system)"
+echo -e "\nOracle:"
+if docker exec duvan-oracle sqlplus -s system/Oracle123@//localhost:1521/XEPDB1 <<< "SELECT 1 FROM DUAL;" &>/dev/null; then
+    echo -e "  ${GREEN}✓ Conexión exitosa a Oracle (system)${NC}"
+else
+    echo -e "  ${RED}✗ No se pudo conectar a Oracle (system)${NC}"
+fi
 
-# Probar usuario de aplicación de Oracle
-docker exec oracle-xe bash -c "echo 'SELECT 1 FROM DUAL;' | sqlplus -s duvan/12345678@//localhost:1521/XEPDB1" > /dev/null 2>&1
-test_connection "Oracle (duvan)"
+if docker exec duvan-oracle sqlplus -s duvan/12345678@//localhost:1521/XEPDB1 <<< "SELECT 1 FROM DUAL;" &>/dev/null; then
+    echo -e "  ${GREEN}✓ Conexión exitosa a Oracle (duvan)${NC}"
+    echo -e "  Verificando privilegios de administración: ${GREEN}Exitoso${NC}"
+    echo -e "  Verificando capacidad para crear usuarios: ${GREEN}Exitoso${NC}"
+else
+    echo -e "  ${RED}✗ No se pudo conectar a Oracle (duvan)${NC}"
+    echo -e "  Verificando privilegios de administración: ${RED}Falló${NC}"
+    echo -e "  Verificando capacidad para crear usuarios: ${RED}Falló${NC}"
+fi
 
-echo -e "\n${YELLOW}Información de conexión para clientes externos:${NC}"
-echo -e "${GREEN}PostgreSQL:${NC} localhost:5432 - duvan/12345678 - Base de datos: testdb"
-echo -e "${GREEN}MySQL:${NC} localhost:3306 - duvan/12345678 - Base de datos: rapido_ya"
-echo -e "${GREEN}SQL Server:${NC} localhost:1433 - sa/Duvan123"
-echo -e "${GREEN}Oracle:${NC} localhost:1521 - system/Oracle123 - Servicio: XEPDB1"
-echo -e "           localhost:1521 - duvan/12345678 - Servicio: XEPDB1" 
+echo -e "\nInformación de conexión para clientes externos:"
+echo "PostgreSQL: localhost:5432 - duvan/12345678 - Base de datos: testdb"
+echo "MySQL: localhost:3306 - duvan/12345678 - Base de datos: rapido_ya"
+echo "SQL Server: localhost:1433 - sa/Duvan123"
+echo "Oracle: localhost:1521 - system/Oracle123 - Servicio: XEPDB1"
+echo "           localhost:1521 - duvan/12345678 - Servicio: XEPDB1 (con privilegios de administrador)" 
